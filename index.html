@@ -116,7 +116,7 @@ footer{position:absolute;left:68px;right:68px;bottom:0;height:89px;display:flex;
 </div>
 <div id="netPanel" role="dialog" aria-labelledby="netTitle">
 <button id="netClose">Close &nbsp; · &nbsp; D / Esc</button>
-<div id="netTitle">Connection check &nbsp; · &nbsp; iGA Display 4.6</div>
+<div id="netTitle">Connection check &nbsp; · &nbsp; iGA Display 5.0</div>
 <div id="netContext"></div>
 <div class="netLine"><b id="nl0"></b><span id="nr0"></span></div>
 <div class="netLine"><b id="nl1"></b><span id="nr1"></span></div>
@@ -184,17 +184,21 @@ function work(day,sec,list){
  return {title:!open?(weekend?"Weekend":"Office holiday"):finish?"Workday complete":"Workday progress",
  pct:value,closed:!open,remaining:duration(rem),label:working?"Working time left":next===day?"Until work starts":"Opens "+weekdays[new Date(next).getUTCDay()]+" at "+time(start/60),hours:time(start/60)+" – "+time(end/60),greeting:weekend?"عطلة سعيدة":"إجازة سعيدة"};
 }
+var bourseHolidays=[{"en": "New Year's Day", "ar": "رأس السنة الميلادية", "d": "2027-01-01", "end": "2027-01-01", "tentative": false}, {"en": "Eid Al Fitr", "ar": "عيد الفطر", "d": "2027-03-09", "end": "2027-03-11", "tentative": true}, {"en": "Labour Day", "ar": "عيد العمل", "d": "2027-05-01", "end": "2027-05-01", "tentative": false}, {"en": "Eid Al Adha", "ar": "عيد الأضحى", "d": "2027-05-16", "end": "2027-05-18", "tentative": true}, {"en": "Day of Pledge and Loyalty", "ar": "يوم العهد والولاء", "d": "2027-06-01", "end": "2027-06-01", "tentative": true}, {"en": "Al Hijra New Year", "ar": "رأس السنة الهجرية", "d": "2027-06-06", "end": "2027-06-06", "tentative": true}, {"en": "Ashoora", "ar": "عاشوراء", "d": "2027-06-14", "end": "2027-06-15", "tentative": true}, {"en": "Prophet's Birthday", "ar": "المولد النبوي", "d": "2027-08-14", "end": "2027-08-14", "tentative": true}, {"en": "National Day", "ar": "اليوم الوطني", "d": "2027-12-16", "end": "2027-12-17", "tentative": false}];
+function refreshHolidays(){
+ var x=new XMLHttpRequest();x.open("GET","holidays.json?ts="+Math.floor(Date.now()/3600000),true);x.timeout=15000;
+ x.onload=function(){try{if(x.status!==200)return;var v=JSON.parse(x.responseText).holidays;if(!Array.isArray(v)||!v.length||!v.every(function(h){return typeof h.en==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(h.d)&&/^\d{4}-\d{2}-\d{2}$/.test(h.end)&&h.end>=h.d&&isFinite(Date.parse(h.d))&&isFinite(Date.parse(h.end))}))return;bourseHolidays=v;try{localStorage.setItem("iga-bourse-holidays",JSON.stringify(v))}catch(e){}holidays(Math.floor(now()/DAY)*DAY,[])}catch(e){}};x.onerror=function(){};try{x.send()}catch(e){}
+}
+try{var old=JSON.parse(localStorage.getItem("iga-bourse-holidays"));if(Array.isArray(old)&&old.length)bourseHolidays=old}catch(e){}
 function holidays(day,list){
- var today=key(day),up=list.filter(function(h){return h.d>=today}),h=up[0],dd=(Date.parse(h.d)-day)/DAY;
- put("htitle",dd?"Next holiday":"Holiday today");put("holiday",h.en);put("holidayAr",h.ar);put("hdate",dateName(new Date(h.d)));put("hcount",dd===0?"Today":dd===1?"Tomorrow":dd+" days");
- el("holiday").style.fontSize=(h.en.length>19?30:37)+"px";
- var more=up.slice(1).concat(extraEvents.filter(function(e){return e.d>=today})).sort(function(a,b){return a.d.localeCompare(b.d)}).slice(0,3);
+ var today=key(day),up=bourseHolidays.filter(function(h){return h.end>=today}).sort(function(a,b){return a.d.localeCompare(b.d)}),h=up[0];
  el("events").innerHTML="";
- more.forEach(function(e){
- var d=new Date(e.d),r=(d.getTime()-day)/DAY,row=document.createElement("div");row.className="ev";
- row.innerHTML='<div class="day">'+d.getUTCDate()+'<span>'+months[d.getUTCMonth()].slice(0,3)+'</span></div><strong></strong><small>'+(!r?"Today":r+"d")+'</small>';
- row.querySelector("strong").textContent=e.en;el("events").appendChild(row)
- })
+ if(!h){put("htitle","Upcoming holidays");put("holiday","Calendar pending");put("holidayAr","");put("hdate","Bahrain Bourse");put("hcount","");return}
+ var dd=Math.max(0,(Date.parse(h.d)-day)/DAY);
+ put("htitle",dd?"Next holiday":"Holiday today");put("holiday",h.en+(h.tentative?"*":""));put("holidayAr",h.ar||"");put("hdate",dateName(new Date(h.d))+(h.end!==h.d?" – "+dateName(new Date(h.end)):""));put("hcount",dd===0?"Today":dd===1?"Tomorrow":dd+" days");
+ el("holiday").style.fontSize=(h.en.length>19?30:37)+"px";
+ up.slice(1,3).forEach(function(e){var d=new Date(e.d),r=Math.max(0,(d.getTime()-day)/DAY),row=document.createElement("div");row.className="ev";row.innerHTML='<div class="day">'+d.getUTCDate()+'<span>'+months[d.getUTCMonth()].slice(0,3)+'</span></div><strong></strong><small>'+(!r?"Today":r+"d")+'</small>';row.querySelector("strong").textContent=e.en+(e.tentative?"*":"");el("events").appendChild(row)});
+ var note=document.createElement("div");note.className="note";note.textContent="Bahrain Bourse · *Subject to confirmation";el("events").appendChild(note)
 }
 // Local solar approximation when neither a valid timetable nor cache is available.
 function estimate(day){
@@ -515,7 +519,7 @@ for(var i=0;i<2;i++){
 }
 fit();window.addEventListener("resize",fit);
 reloadForecast();cachedWeather();tick();services(true);
-setInterval(tick,1000);setInterval(function(){services(false)},180000);
+refreshHolidays();setInterval(refreshHolidays,3600000);setInterval(tick,1000);setInterval(function(){services(false)},180000);
 function wake(){tick();services(true)}
 window.addEventListener("online",wake);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
