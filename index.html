@@ -185,15 +185,48 @@ function work(day,sec,list){
  pct:value,closed:!open,remaining:duration(rem),label:working?"Working time left":next===day?"Until work starts":"Opens "+weekdays[new Date(next).getUTCDay()]+" at "+time(start/60),hours:time(start/60)+" – "+time(end/60),greeting:weekend?"عطلة سعيدة":"إجازة سعيدة"};
 }
 var embeddedHolidays=[{"en": "New Year's Day", "ar": "رأس السنة الميلادية", "d": "2027-01-01", "end": "2027-01-01", "tentative": false}, {"en": "Eid Al Fitr", "ar": "عيد الفطر", "d": "2027-03-09", "end": "2027-03-11", "tentative": true}, {"en": "Labour Day", "ar": "عيد العمل", "d": "2027-05-01", "end": "2027-05-01", "tentative": false}, {"en": "Eid Al Adha", "ar": "عيد الأضحى", "d": "2027-05-16", "end": "2027-05-18", "tentative": true}, {"en": "Day of Pledge and Loyalty", "ar": "يوم العهد والولاء", "d": "2027-06-01", "end": "2027-06-01", "tentative": true}, {"en": "Al Hijra New Year", "ar": "رأس السنة الهجرية", "d": "2027-06-06", "end": "2027-06-06", "tentative": true}, {"en": "Ashoora", "ar": "عاشوراء", "d": "2027-06-14", "end": "2027-06-15", "tentative": true}, {"en": "Prophet's Birthday", "ar": "المولد النبوي", "d": "2027-08-14", "end": "2027-08-14", "tentative": true}, {"en": "National Day", "ar": "اليوم الوطني", "d": "2027-12-16", "end": "2027-12-17", "tentative": false}];
+
+var liveHolidayYears={},holidayAttempts={},holidayPending={};
+function holidayName(n){return n.toLowerCase().replace(/[^a-z0-9]/g,"")}
+function parseHolidayFeed(payload,y){
+ var data=payload&&payload.data, rows=data&&data.holidays;
+ if(!Array.isArray(rows)||rows.length<5||!data.country||data.country.code!=="BH"||Number(data.year)!==y)throw Error("Invalid calendar");
+ var out=[], aliases={eidulfitr:"Eid Al Fitr",eidalfitr:"Eid Al Fitr",eidaladha:"Eid Al Adha",eiduladha:"Eid Al Adha",ashura:"Ashoora",ashoora:"Ashoora",islamicnewyear:"Al Hijra New Year",hijrinewyear:"Al Hijra New Year",prophetsbirthday:"Prophet's Birthday",mawlid:"Prophet's Birthday",laborday:"Labour Day",nationalday:"National Day",bahrainnationalday:"National Day"};
+ rows.forEach(function(r){
+  if(r.countryCode!=="BH"||String(r.type).toLowerCase()!=="public")return;
+  var d=String(r.date).slice(0,10),n=String(r.name||"").trim();
+  if(!n||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d.slice(0,4)!==String(y)||!isFinite(Date.parse(d))||key(Date.parse(d))!==d)throw Error("Invalid holiday");
+  n=aliases[holidayName(n)]||n;
+  var match=embeddedHolidays.filter(function(h){return holidayName(h.en)===holidayName(n)})[0];
+  var fixed=/^(newyear sday|newyearsday|labourday|nationalday|bahrainnationalday)$/.test(holidayName(n));
+  if(!out.some(function(h){return h.d===d&&h.en===n}))out.push({en:n,ar:match?match.ar:"",d:d,end:d,tentative:!fixed});
+ });
+ out.sort(function(a,b){return a.d.localeCompare(b.d)});
+ if(out.length<5||!out.some(function(h){return h.d===y+"-01-01"})||!out.some(function(h){return h.d===y+"-12-16"}))throw Error("Incomplete calendar");
+ var grouped=[];out.forEach(function(h){var prev=grouped.filter(function(x){return x.en===h.en&&Date.parse(h.d)-Date.parse(x.end)===DAY})[0];if(prev)prev.end=h.end;else grouped.push(h)});return grouped;
+}
+function holidayCalendar(){var result=embeddedHolidays.filter(function(h){return !liveHolidayYears[h.d.slice(0,4)]});Object.keys(liveHolidayYears).forEach(function(y){result=result.concat(liveHolidayYears[y])});return result;}
+function refreshHolidays(){
+ var y=new Date(now()).getUTCFullYear();[y,y+1].forEach(function(year){
+  if(!liveHolidayYears[year]){var c=read("publicHolidayV1."+year);if(c&&c.payload){try{liveHolidayYears[year]=parseHolidayFeed(c.payload,year);holidayAttempts[year]=c.at;lastDay=""}catch(e){}}}
+  if(holidayPending[year]||Date.now()-(holidayAttempts[year]||0)<86400000)return;
+  holidayPending[year]=true;holidayAttempts[year]=Date.now();
+  loadJson("holiday"+year,"https://api.worldpublicholiday.com/v1/holidays?country=BH&year="+year,true,function(data){
+   try{liveHolidayYears[year]=parseHolidayFeed(data,year)}catch(e){return false}
+   save("publicHolidayV1."+year,{at:Date.now(),payload:data});delete holidayPending[year];lastDay="";return true;
+  },function(){delete holidayPending[year]},true);
+ });
+}
+
 function holidays(day,list){
- var today=key(day),up=embeddedHolidays.filter(function(h){return h.end>=today}).sort(function(a,b){return a.d.localeCompare(b.d)}),h=up[0];
+ var today=key(day),up=holidayCalendar().filter(function(h){return h.end>=today}).sort(function(a,b){return a.d.localeCompare(b.d)}),h=up[0];
  el("events").innerHTML="";
  if(!h){put("htitle","Upcoming holidays");put("holiday","Calendar pending");put("holidayAr","");put("hdate","Awaiting calendar update");put("hcount","");return}
  var dd=Math.max(0,(Date.parse(h.d)-day)/DAY);
  put("htitle",dd?"Next holiday":"Holiday today");put("holiday",h.en+(h.tentative?"*":""));put("holidayAr",h.ar||"");put("hdate",dateName(new Date(h.d))+(h.end!==h.d?" – "+dateName(new Date(h.end)):""));put("hcount",dd===0?"Today":dd===1?"Tomorrow":dd+" days");
  el("holiday").style.fontSize=(h.en.length>19?30:37)+"px";
  up.slice(0,3).forEach(function(e){var d=new Date(e.d),r=Math.max(0,(d.getTime()-day)/DAY),row=document.createElement("div");row.className="ev";row.innerHTML='<div class="day">'+d.getUTCDate()+'<span>'+months[d.getUTCMonth()].slice(0,3)+'</span></div><strong></strong><small>'+(!r?"Today":r+"d")+'</small>';row.querySelector("strong").textContent=e.en+(e.tentative?"*":"");el("events").appendChild(row)});
- var note=document.createElement("div");note.className="note";note.textContent="* Subject to official confirmation";el("events").appendChild(note)
+ var note=document.createElement("div");note.className="note";note.textContent="* Subject to official confirmation · "+(liveHolidayYears[h.d.slice(0,4)]?"World Public Holidays":"Saved calendar");el("events").appendChild(note)
 }
 // Local solar approximation when neither a valid timetable nor cache is available.
 function estimate(day){
@@ -476,6 +509,7 @@ function sync(){
  },function(){synced=false})
 }
 function services(force){
+ refreshHolidays();
  var stamp=Date.now(),day=Math.floor(now()/DAY)*DAY;
  if(force||!lastData||stamp-lastData>=900000||stamp<lastData){lastData=stamp;weather();sync();timetable(day);timetable(day+DAY)}
  else{if(!wxOK&&Math.abs(Date.now()-wxAttempt)>850000)weather();if(!synced)sync();timetable(day);timetable(day+DAY)}
