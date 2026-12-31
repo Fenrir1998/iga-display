@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>iGA • IT Technical Support | Manama 6.4</title>
+<title>iGA • IT Technical Support | Manama 6.4.1</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06132b;color:#fff;font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
 #stage{position:absolute;top:50%;left:50%;width:1920px;height:1080px;transform-origin:center;background:#06132b;overflow:hidden;--gold:#ffdb91;--dim:#c7d7ef}
@@ -135,7 +135,7 @@ footer{position:absolute;left:68px;right:68px;bottom:0;height:89px;display:flex;
 </div>
 <div id="netPanel" role="dialog" aria-labelledby="netTitle">
 <button id="netClose">Close &nbsp; · &nbsp; D / Esc</button>
-<div id="netTitle">Connection check &nbsp; · &nbsp; iGA Display 6.4</div>
+<div id="netTitle">Connection check &nbsp; · &nbsp; iGA Display 6.4.1</div>
 <div id="netContext"></div>
 <div class="netLine"><b id="nl0"></b><span id="nr0"></span></div>
 <div class="netLine"><b id="nl1"></b><span id="nr1"></span></div>
@@ -154,12 +154,9 @@ footer{position:absolute;left:68px;right:68px;bottom:0;height:89px;display:flex;
 (function(){
 "use strict";
 var CFG={wx:{lat:26.2235,lon:50.5876},prayer:{method:4,lat:26.2235,lon:50.5876},work:{days:[0,1,2,3,4],sh:7,sm:0,eh:15,em:0},ticker:[{en:"IT Technical Support Team – Available Sunday to Thursday, 07:00 AM to 03:00 PM – Extension 4444.",ar:"فريق الدعم الفني متواجد لخدمتكم من الأحد إلى الخميس من الساعة السابعة صباحاً حتى الثالثة مساءً – الرقم الداخلي 4444."},{en:"For urgent IT support, please dial Extension 4444.",ar:"لدعم فني عاجل، يرجى الاتصال على الرقم الداخلي 4444."}]};
-var HOL=[{d:"2026-01-01",en:"New Year's Day",ar:"رأس السنة الميلادية"},{d:"2026-05-01",en:"Labour Day",ar:"عيد العمل"},{d:"2026-12-16",en:"Bahrain National Day",ar:"اليوم الوطني البحريني"},{d:"2026-12-17",en:"National Day Holiday",ar:"إجازة اليوم الوطني"},{d:"2027-01-01",en:"New Year's Day",ar:"رأس السنة الميلادية"},{d:"2027-05-01",en:"Labour Day",ar:"عيد العمل"},{d:"2027-12-16",en:"Bahrain National Day",ar:"اليوم الوطني البحريني"},{d:"2027-12-17",en:"National Day Holiday",ar:"إجازة اليوم الوطني"}];
 var Q=[{en:"Teamwork makes the dream work.",ar:"العمل الجماعي يجعل الحلم حقيقة."},{en:"Alone we can do so little; together we can do so much.",ar:"بمفردنا يمكننا القليل؛ معاً يمكننا الكثير."},{en:"A leader is one who knows the way, goes the way, and shows the way.",ar:"القائد هو من يعرف الطريق، ويسلكه، ويبيّنه لغيره."},{en:"The only way to do great work is to love what you do.",ar:"الطريقة الوحيدة للقيام بعمل عظيم هي حب ما تفعله."},{en:"Excellence is not a destination, it is a continuous journey.",ar:"التميز ليس وجهة، بل رحلة مستمرة."},{en:"Customer service is not a department, it is a mindset.",ar:"خدمة العملاء ليست قسماً، بل عقلية."},{en:"Positive thinking can lead to a life of fulfillment.",ar:"التفكير الإيجابي يقود إلى حياة موفورة."},{en:"Every problem is a chance to improve.",ar:"كل مشكلة فرصة للتحسين."},{en:"Behind every smooth operation is a dedicated support team.",ar:"وراء كل عمل سلس فريق دعم متفانٍ."},{en:"Continuous improvement is better than delayed perfection.",ar:"التحسين المستمر أفضل من الكمال المؤجل."},{en:"A journey of a thousand miles begins with a single step.",ar:"رحلة الألف ميل تبدأ بخطوة واحدة."},{en:"Discipline is the bridge between goals and accomplishment.",ar:"الانضباط هو الجسر بين الأهداف والإنجاز."},{en:"Innovation is the engine of growth.",ar:"الابتكار هو محرك النمو."},{en:"Time is the most valuable asset we have.",ar:"الوقت هو أثمن ما نملك."},{en:"Reliability is the best strategy.",ar:"الموثوقية هي أفضل استراتيجية."},{en:"We rise by lifting others.",ar:"نرتفع برفع الآخرين."},{en:"The obstacle is the way.",ar:"العقبة هي الطريق."},{en:"Done is better than perfect.",ar:"الإنجاز أفضل من انتظار الكمال."},{en:"Growth begins where comfort ends.",ar:"يبدأ النمو حين نغادر منطقة الراحة."},{en:"Security is not a product, it is a process.",ar:"الأمن ليس منتجاً، بل عملية."}];
 
-// Append confirmed closure dates (including substitute holidays) to HOL above.
-// Use {d:"YYYY-MM-DD",en:"Event name"} for non-closure events.
-var extraEvents=[], hijriShift=0, DAY=86400000, zone=10800000;
+var hijriShift=0, DAY=86400000, zone=10800000;
 var weekdays="Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" "),months="January February March April May June July August September October November December".split(" ");
 var enP="Fajr Sunrise Dhuhr Asr Maghrib Isha".split(" "),arP="الفجر الشروق الظهر العصر المغرب العشاء".split(" ");
 var base="igaqm4.", saved={}, tasks={}, off=0, synced=false, wxOK=false, haveWx=false, scheduleOK=false, lastDay="",lastSlot="", lastPrayer="", lastData=0, lastMinute=-1;
@@ -185,28 +182,40 @@ function hijri(ms){
  }catch(e){return ""}
 }
 function calendar(ms){
- var y=new Date(ms).getUTCFullYear(),list=HOL.slice();
- // Carry forward only fixed calendar dates. Add announced movable dates separately.
- for(var j=y;j<=y+2;j++) HOL.slice(0,4).forEach(function(h){
- var d=j+h.d.slice(4);if(!list.some(function(x){return x.d===d}))list.push({d:d,en:h.en,ar:h.ar});
- });
- return list.sort(function(a,b){return a.d.localeCompare(b.d)})
+ var year=new Date(ms).getUTCFullYear(),result=[];
+ for(var y=year;y<=year+2;y++){
+  var rows=liveHolidayYears[y]||savedYears[y];
+  if(!rows)rows=embeddedHolidays.filter(function(h){return !h.tentative}).map(function(h){
+   return {en:h.en,ar:h.ar,d:y+h.d.slice(4),end:y+h.end.slice(4),fixedOnly:true};
+  });
+  result=result.concat(rows);
+ }
+ return result.sort(function(a,b){return a.d.localeCompare(b.d)});
 }
-function isOpen(day,list){return CFG.work.days.indexOf(new Date(day).getUTCDay())>=0&&!list.some(function(a){return a.d===key(day)})}
+function holidayOn(day,list){
+ var d=key(day);
+ return list.filter(function(h){return h.d<=d&&d<=h.end})[0];
+}
+function isOpen(day,list){return CFG.work.days.indexOf(new Date(day).getUTCDay())>=0&&!holidayOn(day,list)}
 function hoursFor(day){return admin.ramadan&&hijri(day).indexOf("رمضان")>=0?admin.ramadan:CFG.work;}
 function work(day,sec,list){
  var rw=hoursFor(day); var start=rw.sh*3600+rw.sm*60,end=rw.eh*3600+rw.em*60, open=isOpen(day,list),finish=open&&sec>=end, next=day;
  if(!open||finish)do{next+=DAY}while(!isOpen(next,list));
- var weekend=!open&&CFG.work.days.indexOf(new Date(day).getUTCDay())<0;
+ var holiday=holidayOn(day,list),weekend=!open&&!holiday;
  var value=finish?100:open?Math.max(0,Math.min(99,Math.floor(100*(sec-start)/(end-start)))):0;
  var working=open&&sec>=start&&!finish;
  var nw=hoursFor(next), nextStart=nw.sh*3600+nw.sm*60; var rem=working?end-sec:(next-day)/1000+nextStart-sec;
- return {title:!open?(weekend?"Weekend":"Office holiday"):finish?"Workday complete":rw===admin.ramadan?"Ramadan workday":"Workday progress",
+ return {title:!open?(weekend?"Weekend":holiday.tentative?"Office holiday*":"Office holiday"):finish?"Workday complete":rw===admin.ramadan?"Ramadan workday":"Workday progress",
  pct:value,closed:!open,remaining:duration(rem),label:working?"Working time left":next===day?"Until work starts":"Opens "+weekdays[new Date(next).getUTCDay()]+" at "+time(nextStart/60),hours:time(start/60)+" – "+time(end/60),greeting:weekend?"عطلة سعيدة":"إجازة سعيدة"};
 }
 var embeddedHolidays=[{"en": "New Year's Day", "ar": "رأس السنة الميلادية", "d": "2027-01-01", "end": "2027-01-01", "tentative": false}, {"en": "Eid Al Fitr", "ar": "عيد الفطر", "d": "2027-03-09", "end": "2027-03-11", "tentative": true}, {"en": "Labour Day", "ar": "عيد العمل", "d": "2027-05-01", "end": "2027-05-01", "tentative": false}, {"en": "Eid Al Adha", "ar": "عيد الأضحى", "d": "2027-05-16", "end": "2027-05-18", "tentative": true}, {"en": "Day of Pledge and Loyalty", "ar": "يوم العهد والولاء", "d": "2027-06-01", "end": "2027-06-01", "tentative": true}, {"en": "Al Hijra New Year", "ar": "رأس السنة الهجرية", "d": "2027-06-06", "end": "2027-06-06", "tentative": true}, {"en": "Ashoora", "ar": "عاشوراء", "d": "2027-06-14", "end": "2027-06-15", "tentative": true}, {"en": "Prophet's Birthday", "ar": "المولد النبوي", "d": "2027-08-14", "end": "2027-08-14", "tentative": true}, {"en": "National Day", "ar": "اليوم الوطني", "d": "2027-12-16", "end": "2027-12-17", "tentative": false}];
 
-var liveHolidayYears={},holidayAttempts={},holidayPending={},holidayState={},holidayErrors={};
+// Bahrain national calendar from https://openworkdays.com/api/v1/bh.json
+// OpenWorkdays / python-holidays, CC BY 4.0. Grouped and translated locally.
+var bundledFeed={"code":"BH","years":{"2026":{"holidays":[{"date":"2026-01-01","name":"New Year's Day"},{"date":"2026-03-20","name":"Eid al-Fitr","estimated":true},{"date":"2026-03-21","name":"Eid al-Fitr","estimated":true},{"date":"2026-03-22","name":"Eid al-Fitr","estimated":true},{"date":"2026-05-01","name":"Labor Day"},{"date":"2026-05-27","name":"Eid al-Adha","estimated":true},{"date":"2026-05-28","name":"Eid al-Adha","estimated":true},{"date":"2026-05-29","name":"Eid al-Adha","estimated":true},{"date":"2026-06-16","name":"Islamic New Year","estimated":true},{"date":"2026-06-24","name":"Ashura","estimated":true},{"date":"2026-06-25","name":"Ashura","estimated":true},{"date":"2026-08-25","name":"Prophet's Birthday","estimated":true},{"date":"2026-12-16","name":"National Day"},{"date":"2026-12-17","name":"National Day"}]},"2027":{"holidays":[{"date":"2027-01-01","name":"New Year's Day"},{"date":"2027-03-09","name":"Eid al-Fitr","estimated":true},{"date":"2027-03-10","name":"Eid al-Fitr","estimated":true},{"date":"2027-03-11","name":"Eid al-Fitr","estimated":true},{"date":"2027-05-01","name":"Labor Day"},{"date":"2027-05-16","name":"Eid al-Adha","estimated":true},{"date":"2027-05-17","name":"Eid al-Adha","estimated":true},{"date":"2027-05-18","name":"Eid al-Adha","estimated":true},{"date":"2027-06-06","name":"Islamic New Year","estimated":true},{"date":"2027-06-14","name":"Ashura","estimated":true},{"date":"2027-06-15","name":"Ashura","estimated":true},{"date":"2027-08-14","name":"Prophet's Birthday","estimated":true},{"date":"2027-12-16","name":"National Day"},{"date":"2027-12-17","name":"National Day"}]},"2028":{"holidays":[{"date":"2028-01-01","name":"New Year's Day"},{"date":"2028-02-26","name":"Eid al-Fitr","estimated":true},{"date":"2028-02-27","name":"Eid al-Fitr","estimated":true},{"date":"2028-02-28","name":"Eid al-Fitr","estimated":true},{"date":"2028-05-01","name":"Labor Day"},{"date":"2028-05-05","name":"Eid al-Adha","estimated":true},{"date":"2028-05-06","name":"Eid al-Adha","estimated":true},{"date":"2028-05-07","name":"Eid al-Adha","estimated":true},{"date":"2028-05-25","name":"Islamic New Year","estimated":true},{"date":"2028-06-02","name":"Ashura","estimated":true},{"date":"2028-06-03","name":"Ashura","estimated":true},{"date":"2028-08-03","name":"Prophet's Birthday","estimated":true},{"date":"2028-12-16","name":"National Day"},{"date":"2028-12-17","name":"National Day"}]},"2029":{"holidays":[{"date":"2029-01-01","name":"New Year's Day"},{"date":"2029-02-14","name":"Eid al-Fitr","estimated":true},{"date":"2029-02-15","name":"Eid al-Fitr","estimated":true},{"date":"2029-02-16","name":"Eid al-Fitr","estimated":true},{"date":"2029-04-24","name":"Eid al-Adha","estimated":true},{"date":"2029-04-25","name":"Eid al-Adha","estimated":true},{"date":"2029-04-26","name":"Eid al-Adha","estimated":true},{"date":"2029-05-01","name":"Labor Day"},{"date":"2029-05-14","name":"Islamic New Year","estimated":true},{"date":"2029-05-22","name":"Ashura","estimated":true},{"date":"2029-05-23","name":"Ashura","estimated":true},{"date":"2029-07-24","name":"Prophet's Birthday","estimated":true},{"date":"2029-12-16","name":"National Day"},{"date":"2029-12-17","name":"National Day"}]},"2030":{"holidays":[{"date":"2030-01-01","name":"New Year's Day"},{"date":"2030-02-04","name":"Eid al-Fitr","estimated":true},{"date":"2030-02-05","name":"Eid al-Fitr","estimated":true},{"date":"2030-02-06","name":"Eid al-Fitr","estimated":true},{"date":"2030-04-13","name":"Eid al-Adha","estimated":true},{"date":"2030-04-14","name":"Eid al-Adha","estimated":true},{"date":"2030-04-15","name":"Eid al-Adha","estimated":true},{"date":"2030-05-01","name":"Labor Day"},{"date":"2030-05-03","name":"Islamic New Year","estimated":true},{"date":"2030-05-11","name":"Ashura","estimated":true},{"date":"2030-05-12","name":"Ashura","estimated":true},{"date":"2030-07-13","name":"Prophet's Birthday","estimated":true},{"date":"2030-12-16","name":"National Day"},{"date":"2030-12-17","name":"National Day"}]}}};
+var savedYears={};
+Object.keys(bundledFeed.years).forEach(function(y){savedYears[y]=parseHolidayFeed(bundledFeed,+y)});
+var liveHolidayYears={},holidayPending={},holidayState={},holidayErrors={};
 function holidayName(n){return n.toLowerCase().replace(/[^a-z0-9]/g,"")}
 function parseHolidayFeed(payload,y){
  var data=payload&&payload.years&&payload.years[String(y)], rows=data&&data.holidays;
@@ -225,17 +234,16 @@ function parseHolidayFeed(payload,y){
  Object.keys(required).forEach(function(n){if(!grouped.some(function(h){return holidayName(h.en)===n&&(Date.parse(h.end)-Date.parse(h.d))/DAY+1>=required[n]}))throw Error("Missing holiday period: "+n)});
  return grouped;
 }
-function holidayCalendar(){var result=embeddedHolidays.filter(function(h){return !liveHolidayYears[h.d.slice(0,4)]});Object.keys(liveHolidayYears).forEach(function(y){result=result.concat(liveHolidayYears[y])});return result;}
 var owLoaded=false,owPending=false,owAttempt=0,owFailed=false;
 function applyOW(payload,state){
  var y=new Date(now()).getUTCFullYear(), count=0;
- Object.keys(payload.years||{}).forEach(function(year){if(Number(year)<y)return;try{liveHolidayYears[year]=parseHolidayFeed(payload,Number(year));holidayState[year]=state;delete holidayErrors[year];count++}catch(e){holidayErrors[year]=e.message}});
+ Object.keys(payload.years||{}).forEach(function(year){if(!/^20[0-9]{2}$/.test(year)||Number(year)<y)return;try{liveHolidayYears[year]=parseHolidayFeed(payload,Number(year));holidayState[year]=state;delete holidayErrors[year];count++}catch(e){holidayErrors[year]=e.message}});
  if(!count)throw Error("No valid current or future calendar");lastDay="";
 }
 function refreshHolidays(){
  var y=new Date(now()).getUTCFullYear(), years=[y,y+1];
  if(!owLoaded){owLoaded=true;var c=read("openWorkdaysV1");if(c&&c.payload){try{applyOW(c.payload,"cached");owAttempt=c.at||0}catch(e){}}}
- if(navigator.onLine===false||owPending||Date.now()-owAttempt<(owFailed?3600000:86400000))return;
+ if(navigator.onLine===false||owPending||owAttempt&&Date.now()>=owAttempt&&Date.now()-owAttempt<(owFailed?3600000:86400000))return;
  owPending=true;owAttempt=Date.now();years.forEach(function(year){holidayPending[year]=true});
  loadJson("holiday"+y,"https://openworkdays.com/api/v1/bh.json",true,function(data){
   try{applyOW(data,"live")}catch(e){holidayErrors[y]=e.message;return false}
@@ -244,14 +252,14 @@ function refreshHolidays(){
 }
 
 function holidays(day,list){
- var today=key(day),up=holidayCalendar().filter(function(h){return h.end>=today}).sort(function(a,b){return a.d.localeCompare(b.d)}),h=up[0];
+ var today=key(day),up=list.filter(function(h){return h.end>=today}).sort(function(a,b){return a.d.localeCompare(b.d)}),h=up[0];
  el("events").innerHTML="";
  if(!h){put("htitle","Upcoming holidays");put("holiday","Calendar pending");put("holidayAr","");put("hdate","Awaiting calendar update");put("hcount","");return}
  var dd=Math.max(0,(Date.parse(h.d)-day)/DAY);
  put("htitle",dd?"Next holiday":"Holiday today");put("holiday",h.en+(h.tentative?"*":""));put("holidayAr",h.ar||"");put("hdate",dateName(new Date(h.d))+(h.end!==h.d?" – "+dateName(new Date(h.end)):""));put("hcount",dd===0?"Today":dd===1?"Tomorrow":dd+" days");
  el("holiday").style.fontSize=(h.en.length>19?30:37)+"px";
  up.slice(1,4).forEach(function(e){var d=new Date(e.d),r=Math.max(0,(d.getTime()-day)/DAY),row=document.createElement("div");row.className="ev";row.innerHTML='<div class="day">'+d.getUTCDate()+(e.end!==e.d?"–"+new Date(e.end).getUTCDate():"")+'<span>'+months[d.getUTCMonth()].slice(0,3)+'</span></div><strong></strong><small>'+(!r?"Today":r+"d")+'</small>';row.querySelector("strong").textContent=e.en+(e.tentative?"*":"");el("events").appendChild(row)});
- var note=document.createElement("div");note.className="note";note.textContent="* Tentative · "+(holidayState[h.d.slice(0,4)]==="live"?"OpenWorkdays · Live":liveHolidayYears[h.d.slice(0,4)]?"OpenWorkdays · Cached":"Saved calendar");el("events").appendChild(note); if(liveHolidayYears[h.d.slice(0,4)]){note.title="OpenWorkdays / python-holidays · CC BY 4.0 · grouped and translated";var credit=document.createElement("a");credit.href="https://openworkdays.com/api/";credit.textContent=" · CC BY 4.0";credit.style.color="inherit";note.appendChild(credit);credit.title="License: https://creativecommons.org/licenses/by/4.0/";}
+ var note=document.createElement("div");note.className="note";note.textContent="* Tentative · "+(holidayState[h.d.slice(0,4)]==="live"?"OpenWorkdays · Live":liveHolidayYears[h.d.slice(0,4)]?"OpenWorkdays · Cached":h.fixedOnly?"Fixed dates only":"OpenWorkdays · Saved");el("events").appendChild(note); if(!h.fixedOnly){note.title="OpenWorkdays / python-holidays · CC BY 4.0 · grouped and translated";var credit=document.createElement("a");credit.href="https://openworkdays.com/api/";credit.textContent=" · CC BY 4.0";credit.style.color="inherit";note.appendChild(credit);credit.title="License: https://creativecommons.org/licenses/by/4.0/";}
 }
 // Local solar approximation when neither a valid timetable nor cache is available.
 function estimate(day){
@@ -291,11 +299,11 @@ function prayers(day,sec){
 }
 var netResults={}, netVisible=false, policy="", storageTest="Unchecked", probeStarted=0;
 var hasFetch=typeof window.fetch==="function", hasXHR=typeof XMLHttpRequest==="function";
-var netLabels=["Open-Meteo / 14 days","Open-Meteo / current","Open-Meteo / temperature","wttr.in / backup","AlAdhan / today","AlAdhan / tomorrow","Device clock / Bahrain","Temperature test / Fetch","Temperature test / XHR","MSN Weather"];
+var netLabels=["Open-Meteo / 14 days","Open-Meteo / current","Open-Meteo / temperature","wttr.in / backup","AlAdhan / today","AlAdhan / tomorrow","Device clock / Bahrain","Temperature test / Fetch","Temperature test / XHR","OpenWorkdays / Bahrain"];
 function networkView(){
  if(!netVisible)return;
  var day=Math.floor(now()/DAY)*DAY, today=key(day), tom=key(day+DAY);
- var keys=["full","current","temp","backup",today,tom,"time","testF","testX","msn"];
+ var keys=["full","current","temp","backup",today,tom,"time","testF","testX","holiday"+today.slice(0,4)];
  var context=location.protocol==="file:"?"Local file":location.protocol==="https:"?"HTTPS":location.protocol;
  try{if(window.self!==window.top)context+=" frame";if(window.origin==="null")context+=" / opaque origin"}catch(ignore){}
  put("netContext",context+"   ·   Browser "+(navigator.onLine===false?"offline":"online")+"   ·   Storage "+storageTest+"   ·   "+today+"  "+time(Math.floor(now()/60000)%1440)+" Bahrain");
@@ -360,8 +368,8 @@ function request(tag,url,success,fail){
  function(why){delete tasks[tag];fail(why)},true)
 }
 function wxGet(url,receive,failed){
- var k=url.indexOf("assets.msn.com/")>=0?"msn":url.indexOf("wttr.in/")>=0?"backup":url.indexOf("&hourly=")>=0?"full":url.indexOf(",")>=0?"current":"temp";
- loadJson(k,url,true,receive,failed,k==="msn"||k==="full"||k==="current"||k==="temp")
+ var k=url.indexOf("wttr.in/")>=0?"backup":url.indexOf("&hourly=")>=0?"full":url.indexOf(",")>=0?"current":"temp";
+ loadJson(k,url,true,receive,failed,k==="full"||k==="current"||k==="temp")
 }
 function networkToggle(open){
  netVisible=open;el("netPanel").style.display=open?"block":"none";
@@ -387,12 +395,13 @@ function installDiagnostics(){
  document.addEventListener("securitypolicyviolation",function(e){
   var dir=e.effectiveDirective||e.violatedDirective||"";
   if(e.disposition==="report"||!(/^(connect-src|default-src)(\s|$)/.test(dir)))return;
-  var src=String(e.blockedURI||"").match(/^https:\/\/(api\.open-meteo\.com|api\.aladhan\.com|wttr\.in|assets\.msn\.com)(?:[/:]|$)/i);
+  var src=String(e.blockedURI||"").match(/^https:\/\/(api\.open-meteo\.com|api\.aladhan\.com|wttr\.in|openworkdays\.com)(?:[/:]|$)/i);
   policy="Browser policy block · "+dir.split(/\s/)[0]+(src?" · "+src[1]:"");networkView()
  })
 }
 
 function timetable(day){
+ if(navigator.onLine===false)return;
  var k=key(day),url="https://api.aladhan.com/v1/timings/"+k.split("-").reverse().join("-")+"?latitude="+CFG.prayer.lat+"&longitude="+CFG.prayer.lon+"&method="+CFG.prayer.method+"&timezonestring=Asia%2FBahrain";
  var tab=getTable(day);if(tab.src==="API")return;
  request(k,url,function(d){
@@ -402,20 +411,20 @@ function timetable(day){
  },function(){})
 }
 var sun='<circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',cloud='<path d="M6 18a4.5 4.5 0 0 1-.5-9A6.5 6.5 0 0 1 18 10a4 4 0 1 1 0 8Z"/>',moon='<path d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/>';
-var weatherMemory=null, wxProblem="", browserWeather=true;
+var weatherMemory=null, wxProblem="";
 var thermometer='<path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM12 8v9"/><circle cx="12" cy="17.5" r="1"/>';
 function wxNum(n){return typeof n==="number" && isFinite(n)}
 function weatherBox(v,old){
  var c=v.current,k=c.weather_code,items=[];
  if(!wxNum(c.temperature_2m))throw Error("temperature missing");
- var label=c.msnLabel||(!wxNum(k)?"Bahrain":k<1?"Clear":k===1?"Mostly clear":k===2?"Partly cloudy":k===3?"Overcast":k<=48?"Fog":k<60?"Drizzle":k<70?"Rain":k<80?"Snow":k<90?"Showers":"Thunderstorms");
+ var label=(!wxNum(k)?"Bahrain":k<1?"Clear":k===1?"Mostly clear":k===2?"Partly cloudy":k===3?"Overcast":k<=48?"Fog":k<60?"Drizzle":k<70?"Rain":k<80?"Snow":k<90?"Showers":"Thunderstorms");
  if(wxNum(c.apparent_temperature))items.push("Feels "+Math.round(c.apparent_temperature)+"°");
  if(wxNum(c.relative_humidity_2m))items.push(Math.round(c.relative_humidity_2m)+"%");
  if(wxNum(c.wind_speed_10m))items.push(Math.round(c.wind_speed_10m)+" km/h");
  var hour=new Date(now()).getUTCHours(),daylight=wxNum(c.is_day)?c.is_day:(hour>=6&&hour<18);
  var icon=!wxNum(k)?thermometer:k<2?(daylight?sun:moon):cloud+(k>48?'<path d="M8 20l-1 2m6-2-1 2m6-2-1 2"/>':'');
  put("wTemp",Math.round(c.temperature_2m)+"°C");put("wPlace","Manama"+(wxNum(k)?" · ":", ")+label);
- put("weatherDetail",old?"Cached · "+v.stamp:items.length?(c.msnLabel?"MSN · ":"")+items.join(" · "):"Temperature · "+v.stamp);
+ put("weatherDetail",old?"Cached · "+v.stamp:items.length?items.join(" · "):"Temperature · "+v.stamp);
  try{el("wxicon").innerHTML=icon}catch(e){}
  el("stage").setAttribute("data-wx",!wxNum(k)?"":k>=95?"storm":k>=51&&k<95?"rain":k>=45&&k<=48?"fog":k===3?"overcast":"");
  haveWx=true
@@ -462,18 +471,6 @@ function wxBackup(v){
  if(!receiveCurrent({current:parsed}))return false;
  put("wPlace","Manama · wttr.in");return true
 }
-var msnURL="";
-function msnCode(c){var t=String(c.cap||c.pvdrCap||"").toLowerCase();return /thunder/.test(t)?95:/snow/.test(t)?71:/rain|shower/.test(t)?61:/drizzle/.test(t)?51:/fog|mist/.test(t)?45:/mostly cloudy|overcast/.test(t)?3:/partly|cloud/.test(t)?2:/mostly sunny|mostly clear/.test(t)?1:0}
-function msnCurrent(v){
- var w=v.responses[0].weather[0],c=w.current;
- if(!c||!wxNum(c.temp)||!isFinite(Date.parse(c.created))||Math.abs(Date.parse(c.created)-Date.now())>7200000)return false;
- var parsed={temperature_2m:c.temp,weather_code:msnCode(c),relative_humidity_2m:c.rh,wind_speed_10m:c.windSpd,apparent_temperature:c.feels,is_day:c.daytime==="d"?1:0,msnLabel:c.cap};
- var h={time:[]};wxFields.forEach(function(k){h[k]=[]});
- (w.forecast&&w.forecast.days||[]).forEach(function(d){(d.hourly||[]).forEach(function(a){h.time.push(a.valid.slice(0,16));var vals=[a.temp,msnCode(a),a.rh,a.windSpd,a.feels,String(a.symbol).charAt(0)==="d"?1:0];wxFields.forEach(function(k,i){h[k].push(wxNum(vals[i])?vals[i]:null)})})});
- if(checkHourly(h)){igaHourly=h;wxLast=Date.now();wxSeed=false;save("forecast44",{at:wxLast,h:h})}
- return receiveCurrent({current:parsed});
-}
-
 function weather(){
  if(wxRunning)return;
  wxRunning=true;
@@ -487,18 +484,18 @@ function weather(){
   if(n>=urls.length){wxRunning=false;wxOK=false;wxProblem=wxReason;cachedWeather();return}
   var url=urls[n++];
   wxGet(url,function(v){
-   if(url===full&&+v.utc_offset_seconds===10800&&v.daily){dailyForecast=v.daily;save("daily6",v.daily);updateForecast(Math.floor(now()/DAY)*DAY)}
+   if(url===full&&+v.utc_offset_seconds===10800&&v.daily&&Array.isArray(v.daily.time)&&v.daily.time.indexOf(key(now()))>=0){dailyForecast=v.daily;save("daily6",v.daily);updateForecast(Math.floor(now()/DAY)*DAY)}
    if(url===full&&+v.utc_offset_seconds===10800&&checkHourly(v.hourly)){
-    igaHourly=v.hourly;if(v.daily){dailyForecast=v.daily;save("daily6",v.daily);updateForecast(Math.floor(now()/DAY)*DAY)}wxLast=Date.now();wxSeed=false;
+    igaHourly=v.hourly;wxLast=Date.now();wxSeed=false;
     save("forecast44",{at:wxLast,h:igaHourly});
     if(!wxOK)showHourly()
    }
-   var ok=url===msnURL?msnCurrent(v):url.indexOf("https://wttr.in/")===0?wxBackup(v):receiveCurrent(v);
+   var ok=url.indexOf("https://wttr.in/")===0?wxBackup(v):receiveCurrent(v);
    if(ok)wxRunning=false;
    return ok
   },function(reason){
    wxReason=reason;
-   if(reason==="HTTP 429"&&url!==msnURL&&n<urls.length-1)n=urls.length-1;
+   if(reason==="HTTP 429"&&n<urls.length-1)n=urls.length-1;
    attempt()
   })
  }
@@ -513,7 +510,7 @@ function showHourly(){
  var c={};
  ["temperature_2m","weather_code","relative_humidity_2m","wind_speed_10m","apparent_temperature","is_day"].forEach(function(k){c[k]=h[k][n]});
  weatherBox({current:c,stamp:key.slice(11)},false);
- var parts=[wxSeed?"Saved forecast":"Forecast",key.slice(11)];
+ var parts=[wxSeed||!wxOK?"Saved forecast":"Forecast",key.slice(11)];
  if(wxNum(c.relative_humidity_2m))parts.push(Math.round(c.relative_humidity_2m)+"%");
  if(!wxSeed&&wxNum(c.wind_speed_10m))parts.push(Math.round(c.wind_speed_10m)+" km/h");
  put("weatherDetail",parts.join(" · "));
@@ -522,20 +519,42 @@ function showHourly(){
 var lastForecastHour=-1;
 function cachedWeather(){
  if(showHourly())return;
- var v=weatherMemory||read("wx");try{if(v&&Math.abs(Date.now()-v.time)<6*3600000){weatherBox(v.data,true);return}}catch(e){}
- put("wTemp","");put("wPlace","Manama, Bahrain");put("weatherDetail",wxProblem?"Weather · "+wxProblem:"Checking weather…");haveWx=false;
+ var v=weatherMemory||read("wx"),age=v&&Date.now()-v.time;
+ try{
+  if(v&&age>=0&&age<6*3600000){weatherBox(v.data,true);return}
+ }catch(e){}
+ el("stage").removeAttribute("data-wx");haveWx=false;
+ put("wTemp","");put("wPlace","Manama, Bahrain");
+ if(v&&age>=0&&age<86400000&&v.data&&v.data.current&&wxNum(v.data.current.temperature_2m)){
+  put("weatherDetail","Last reading · "+Math.round(v.data.current.temperature_2m)+"°C · "+Math.floor(age/3600000)+"h ago");
+ }else{
+  put("weatherDetail",navigator.onLine===false?"Offline · No recent forecast":wxProblem?"Weather unavailable · Retrying":"Checking weather…");
+ }
  try{el("wxicon").innerHTML=thermometer}catch(e){}
 }
-
+function connection(day){
+ var offline=navigator.onLine===false,missing=[],pending=[],y=new Date(day).getUTCFullYear();
+ if(!wxOK)(wxRunning?pending:missing).push("Weather");
+ if(!scheduleOK){
+  var k=key(day+(choose(Math.floor((now()-day)/1000),getTable(day).t,getTable(day+DAY).t).tom?DAY:0));
+  (tasks[k]?pending:missing).push("Adhan");
+ }
+ if(!liveHolidayYears[y]||owFailed||holidayErrors[y])(owPending?pending:missing).push("Holidays");
+ var status=offline?"Offline":missing.length?"Limited · "+missing.join(" / "):pending.length?"Updating · "+pending.join(" / "):"Online";
+ put("state",status);
+ el("lamp").style.background=offline?"#ff7778":missing.length||pending.length?"#ffcb75":"#47deb2";
+ if(netVisible)networkView();
+}
 function services(force){
  refreshHolidays();
+ if(navigator.onLine===false)return;
  var stamp=Date.now(),day=Math.floor(now()/DAY)*DAY;
  if(force||!lastData||stamp-lastData>=900000||stamp<lastData){lastData=stamp;weather();timetable(day);timetable(day+DAY)}
  else{if(!wxOK&&Math.abs(Date.now()-wxAttempt)>850000)weather();timetable(day);timetable(day+DAY)}
 }
 function tick(){
  var wxHour=Math.floor(now()/3600000);if(wxOK&&weatherMemory&&Math.abs(Date.now()-weatherMemory.time)>1800000){wxOK=false;cachedWeather()}
- if(wxHour!==lastForecastHour){lastForecastHour=wxHour;if(!wxOK)cachedWeather()}
+ if(wxHour!==lastForecastHour||(!wxOK&&lastMinute!==Math.floor(now()/60000))){lastForecastHour=wxHour;if(!wxOK)cachedWeather()}
  var ms=now(),day=Math.floor(ms/DAY)*DAY,sec=Math.floor((ms-day)/1000),d=new Date(ms),h=d.getUTCHours();
  put("hr",pad(h));put("min",pad(d.getUTCMinutes()));put("secs",pad(d.getUTCSeconds()));
  if(lastDay!==day){
@@ -550,7 +569,7 @@ function tick(){
  updateForecast(day);
  }
  var season=hijri(day).indexOf("رمضان")>=0?"ramadan":"", greeting=season?"Ramadan Kareem · رمضان كريم":"";
- var today64=key(day);holidayCalendar().forEach(function(e){if(e.d<=today64&&e.end>=today64){if(/national day/i.test(e.en)&&!e.tentative){season="national";greeting="Bahrain National Day · اليوم الوطني البحريني"}else if(/new year.s day/i.test(e.en)&&!e.tentative){season="newyear";greeting="Happy New Year · عام سعيد"}else if(/eid al (fitr|adha)/i.test(e.en)){season="eid";greeting=e.tentative?"Eid period (estimated) · فترة العيد المتوقعة":"Eid Mubarak · عيد مبارك"}}});
+ var today64=key(day);list.forEach(function(e){if(e.d<=today64&&e.end>=today64){if(/national day/i.test(e.en)&&!e.tentative){season="national";greeting="Bahrain National Day · اليوم الوطني البحريني"}else if(/new year.s day/i.test(e.en)&&!e.tentative){season="newyear";greeting="Happy New Year · عام سعيد"}else if(/eid al (fitr|adha)/i.test(e.en)){season="eid";greeting=e.tentative?"Eid period (estimated) · فترة العيد المتوقعة":"Eid Mubarak · عيد مبارك"}}});
  el("stage").setAttribute("data-season",season);if(el("occasion64").textContent!==greeting)put("occasion64",greeting);
  var slot=Math.floor(ms/1800000);
  if(slot!==lastSlot){lastSlot=slot;var q=Q[slot%Q.length];el("quote").style.opacity=0;
@@ -561,8 +580,7 @@ function tick(){
  var w=work(day,sec,list);
  put("worktitle",w.title);put("percent",w.closed?w.greeting:w.pct+"%");el("percent").style.fontSize=w.closed?"35px":"53px";
  put("hours",w.closed?"":w.hours);el("fill").style.width=w.pct+"%";put("remain",w.remaining);put("worknote",w.label);
- var status=navigator.onLine===false?"Offline":wxOK&&scheduleOK?"Online":Object.keys(tasks).length?"Updating":"Limited";
- if(!wxOK&&status!=="Offline")status=wxRunning?"Updating":"Limited";put("state",status);if(netVisible)networkView();el("lamp").style.background=status==="Online"?"#47deb2":status==="Offline"?"#ff7778":"#ffcb75"
+ connection(day);
 }
 
 var dailyForecast=read("daily6"), admin=read("admin62")||read("admin6")||{}; if(!read("admin62"))admin.ramadan={sh:8,sm:0,eh:14,em:45};
@@ -586,9 +604,9 @@ for(var i=0;i<2;i++){
 fit();window.addEventListener("resize",fit);
 reloadForecast();cachedWeather();tick();services(true);
 setInterval(tick,1000);setInterval(function(){services(false)},180000);
-function wake(){if(owFailed)owAttempt=0;Object.keys(holidayState).forEach(function(y){if(holidayState[y]==="failed")holidayAttempts[y]=0});lastMinute=-1;tick();services(true)}
+function wake(){if(owFailed)owAttempt=0;lastMinute=-1;tick();services(true)}
 window.addEventListener("online",wake);
-window.addEventListener("offline",function(){tick()});
+window.addEventListener("offline",function(){wxOK=false;cachedWeather();tick()});
 var lastHeartbeat=Date.now();setInterval(function(){var t=Date.now();if(t-lastHeartbeat>90000||t<lastHeartbeat)wake();lastHeartbeat=t},30000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
 var shift64=0,positions64=[[0,0],[3,2],[-3,2],[-3,-2],[3,-2],[0,3],[0,-3]];setInterval(function(){shift64=(shift64+1)%positions64.length;var p=positions64[shift64];el("face").style.transform="translate("+p[0]+"px,"+p[1]+"px)"},180000)
