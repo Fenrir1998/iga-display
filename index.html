@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>iGA • IT Technical Support | Manama 6.3</title>
+<title>iGA • IT Technical Support | Manama 6.3.1</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06132b;color:#fff;font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
 #stage{position:absolute;top:50%;left:50%;width:1920px;height:1080px;transform-origin:center;background:#06132b;overflow:hidden;--gold:#ffdb91;--dim:#c7d7ef}
@@ -125,7 +125,7 @@ footer{position:absolute;left:68px;right:68px;bottom:0;height:89px;display:flex;
 </div>
 <div id="netPanel" role="dialog" aria-labelledby="netTitle">
 <button id="netClose">Close &nbsp; · &nbsp; D / Esc</button>
-<div id="netTitle">Connection check &nbsp; · &nbsp; iGA Display 6.3</div>
+<div id="netTitle">Connection check &nbsp; · &nbsp; iGA Display 6.3.1</div>
 <div id="netContext"></div>
 <div class="netLine"><b id="nl0"></b><span id="nr0"></span></div>
 <div class="netLine"><b id="nl1"></b><span id="nr1"></span></div>
@@ -199,33 +199,38 @@ var embeddedHolidays=[{"en": "New Year's Day", "ar": "رأس السنة المي
 var liveHolidayYears={},holidayAttempts={},holidayPending={},holidayState={},holidayErrors={};
 function holidayName(n){return n.toLowerCase().replace(/[^a-z0-9]/g,"")}
 function parseHolidayFeed(payload,y){
- var data=payload&&payload.data, rows=data&&data.holidays;
- if(!Array.isArray(rows)||rows.length<5||!data.country||data.country.code!=="BH"||Number(data.year)!==y)throw Error("Invalid calendar");
+ var data=payload&&payload.years&&payload.years[String(y)], rows=data&&data.holidays;
+ if(!payload||payload.code!=="BH"||!Array.isArray(rows)||rows.length<14)throw Error("Incomplete Bahrain calendar "+y);
  var out=[], aliases={eidulfitr:"Eid Al Fitr",eidalfitr:"Eid Al Fitr",eidaladha:"Eid Al Adha",eiduladha:"Eid Al Adha",ashura:"Ashoora",ashoora:"Ashoora",islamicnewyear:"Al Hijra New Year",hijrinewyear:"Al Hijra New Year",prophetsbirthday:"Prophet's Birthday",mawlid:"Prophet's Birthday",laborday:"Labour Day",nationalday:"National Day",bahrainnationalday:"National Day"};
  rows.forEach(function(r){
-  if(r.countryCode&&r.countryCode!=="BH")return; var types=Array.isArray(r.type)?r.type:[r.type]; if(!types.some(function(t){return /^(public|public holiday)$/i.test(String(t))}))return;
-  var d=String(r.date).slice(0,10),n=String(r.name||"").trim();
+  var d=String(r.date),n=String(r.name||"").trim();
   if(!n||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d.slice(0,4)!==String(y)||!isFinite(Date.parse(d))||key(Date.parse(d))!==d)throw Error("Invalid holiday");
   n=aliases[holidayName(n)]||n;
   var match=embeddedHolidays.filter(function(h){return holidayName(h.en)===holidayName(n)})[0];
-  var fixed=/^(newyear sday|newyearsday|labourday|nationalday|bahrainnationalday)$/.test(holidayName(n));
-  if(!out.some(function(h){return h.d===d&&h.en===n}))out.push({en:n,ar:match?match.ar:"",d:d,end:d,tentative:!fixed});
+  if(!out.some(function(h){return h.d===d&&h.en===n}))out.push({en:n,ar:match?match.ar:"",d:d,end:d,tentative:r.estimated===true});
  });
  out.sort(function(a,b){return a.d.localeCompare(b.d)});
- if(out.length<5||!out.some(function(h){return h.d===y+"-01-01"})||!out.some(function(h){return h.d===y+"-12-16"}))throw Error("Incomplete calendar");
- var grouped=[];out.forEach(function(h){var prev=grouped.filter(function(x){return x.en===h.en&&Date.parse(h.d)-Date.parse(x.end)===DAY})[0];if(prev)prev.end=h.end;else grouped.push(h)});return grouped;
+ var grouped=[];out.forEach(function(h){var prev=grouped.filter(function(x){return x.en===h.en&&Date.parse(h.d)-Date.parse(x.end)===DAY})[0];if(prev){prev.end=h.end;prev.tentative=prev.tentative||h.tentative}else grouped.push(h)});
+ var required={newyearsday:1,eidalfitr:3,labourday:1,eidaladha:3,alhijranewyear:1,ashoora:2,prophetsbirthday:1,nationalday:2};
+ Object.keys(required).forEach(function(n){if(!grouped.some(function(h){return holidayName(h.en)===n&&(Date.parse(h.end)-Date.parse(h.d))/DAY+1>=required[n]}))throw Error("Missing holiday period: "+n)});
+ return grouped;
 }
 function holidayCalendar(){var result=embeddedHolidays.filter(function(h){return !liveHolidayYears[h.d.slice(0,4)]});Object.keys(liveHolidayYears).forEach(function(y){result=result.concat(liveHolidayYears[y])});return result;}
+var owLoaded=false,owPending=false,owAttempt=0,owFailed=false;
+function applyOW(payload,state){
+ var y=new Date(now()).getUTCFullYear(), count=0;
+ Object.keys(payload.years||{}).forEach(function(year){if(Number(year)<y)return;try{liveHolidayYears[year]=parseHolidayFeed(payload,Number(year));holidayState[year]=state;delete holidayErrors[year];count++}catch(e){holidayErrors[year]=e.message}});
+ if(!count)throw Error("No valid current or future calendar");lastDay="";
+}
 function refreshHolidays(){
- var y=new Date(now()).getUTCFullYear();[y,y+1].forEach(function(year){
-  if(!liveHolidayYears[year]){var c=read("publicHolidayV1."+year);if(c&&c.payload){try{liveHolidayYears[year]=parseHolidayFeed(c.payload,year);holidayAttempts[year]=c.at;holidayState[year]="cached";lastDay=""}catch(e){}}}
-  if(navigator.onLine===false||holidayPending[year]||Date.now()-(holidayAttempts[year]||0)<(holidayState[year]==="failed"?3600000:86400000))return;
-  holidayPending[year]=true;holidayAttempts[year]=Date.now();
-  loadJson("holiday"+year,"https://api.worldpublicholiday.com/v1/holidays?country=BH&year="+year,true,function(data){
-   try{liveHolidayYears[year]=parseHolidayFeed(data,year);delete holidayErrors[year]}catch(e){holidayErrors[year]=e.message;return false}
-   save("publicHolidayV1."+year,{at:Date.now(),payload:data});delete holidayPending[year];holidayState[year]="live";lastDay="";return true;
-  },function(reason){delete holidayPending[year];holidayState[year]="failed";holidayErrors[year]=holidayErrors[year]||reason;lastDay=""},true);
- });
+ var y=new Date(now()).getUTCFullYear(), years=[y,y+1];
+ if(!owLoaded){owLoaded=true;var c=read("openWorkdaysV1");if(c&&c.payload){try{applyOW(c.payload,"cached");owAttempt=c.at||0}catch(e){}}}
+ if(navigator.onLine===false||owPending||Date.now()-owAttempt<(owFailed?3600000:86400000))return;
+ owPending=true;owAttempt=Date.now();years.forEach(function(year){holidayPending[year]=true});
+ loadJson("holiday"+y,"https://openworkdays.com/api/v1/bh.json",true,function(data){
+  try{applyOW(data,"live")}catch(e){holidayErrors[y]=e.message;return false}
+  save("openWorkdaysV1",{at:Date.now(),payload:data});owPending=false;owFailed=false;years.forEach(function(year){delete holidayPending[year];if(holidayState[year]!=="live")holidayState[year]="fallback"});return true;
+ },function(reason){owPending=false;owFailed=true;years.forEach(function(year){delete holidayPending[year];holidayState[year]=liveHolidayYears[year]?"cached":"failed";holidayErrors[year]=reason});lastDay=""},true);
 }
 
 function holidays(day,list){
@@ -236,7 +241,7 @@ function holidays(day,list){
  put("htitle",dd?"Next holiday":"Holiday today");put("holiday",h.en+(h.tentative?"*":""));put("holidayAr",h.ar||"");put("hdate",dateName(new Date(h.d))+(h.end!==h.d?" – "+dateName(new Date(h.end)):""));put("hcount",dd===0?"Today":dd===1?"Tomorrow":dd+" days");
  el("holiday").style.fontSize=(h.en.length>19?30:37)+"px";
  up.slice(1,4).forEach(function(e){var d=new Date(e.d),r=Math.max(0,(d.getTime()-day)/DAY),row=document.createElement("div");row.className="ev";row.innerHTML='<div class="day">'+d.getUTCDate()+(e.end!==e.d?"–"+new Date(e.end).getUTCDate():"")+'<span>'+months[d.getUTCMonth()].slice(0,3)+'</span></div><strong></strong><small>'+(!r?"Today":r+"d")+'</small>';row.querySelector("strong").textContent=e.en+(e.tentative?"*":"");el("events").appendChild(row)});
- var note=document.createElement("div");note.className="note";note.textContent="* Tentative · "+(holidayState[h.d.slice(0,4)]==="live"?"Live calendar":liveHolidayYears[h.d.slice(0,4)]?"Cached calendar":"Saved calendar");el("events").appendChild(note)
+ var note=document.createElement("div");note.className="note";note.textContent="* Tentative · "+(holidayState[h.d.slice(0,4)]==="live"?"OpenWorkdays · Live":liveHolidayYears[h.d.slice(0,4)]?"OpenWorkdays · Cached":"Saved calendar");el("events").appendChild(note); if(liveHolidayYears[h.d.slice(0,4)]){note.title="OpenWorkdays / python-holidays · CC BY 4.0 · grouped and translated";var credit=document.createElement("a");credit.href="https://openworkdays.com/api/";credit.textContent=" · CC BY 4.0";credit.style.color="inherit";note.appendChild(credit);credit.title="License: https://creativecommons.org/licenses/by/4.0/";}
 }
 // Local solar approximation when neither a valid timetable nor cache is available.
 function estimate(day){
@@ -568,7 +573,7 @@ for(var i=0;i<2;i++){
 fit();window.addEventListener("resize",fit);
 reloadForecast();cachedWeather();tick();services(true);
 setInterval(tick,1000);setInterval(function(){services(false)},180000);
-function wake(){Object.keys(holidayState).forEach(function(y){if(holidayState[y]==="failed")holidayAttempts[y]=0});lastMinute=-1;tick();services(true)}
+function wake(){if(owFailed)owAttempt=0;Object.keys(holidayState).forEach(function(y){if(holidayState[y]==="failed")holidayAttempts[y]=0});lastMinute=-1;tick();services(true)}
 window.addEventListener("online",wake);
 window.addEventListener("offline",function(){tick()});
 var lastHeartbeat=Date.now();setInterval(function(){var t=Date.now();if(t-lastHeartbeat>90000||t<lastHeartbeat)wake();lastHeartbeat=t},30000);
