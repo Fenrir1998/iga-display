@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>iGA • IT Technical Support | Manama 6.1</title>
+<title>iGA • IT Technical Support | Manama 6.2</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06132b;color:#fff;font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
 #stage{position:absolute;top:50%;left:50%;width:1920px;height:1080px;transform-origin:center;background:#06132b;overflow:hidden;--gold:#ffdb91;--dim:#c7d7ef}
@@ -118,7 +118,7 @@ footer{position:absolute;left:68px;right:68px;bottom:0;height:89px;display:flex;
 </div>
 <div id="netPanel" role="dialog" aria-labelledby="netTitle">
 <button id="netClose">Close &nbsp; · &nbsp; D / Esc</button>
-<div id="netTitle">Connection check &nbsp; · &nbsp; iGA Display 6.1</div>
+<div id="netTitle">Connection check &nbsp; · &nbsp; iGA Display 6.2</div>
 <div id="netContext"></div>
 <div class="netLine"><b id="nl0"></b><span id="nr0"></span></div>
 <div class="netLine"><b id="nl1"></b><span id="nr1"></span></div>
@@ -133,7 +133,7 @@ footer{position:absolute;left:68px;right:68px;bottom:0;height:89px;display:flex;
 <div id="netPolicy"></div>
 <div id="netFoot">A network error means the browser could not read the response. The two tests use the same temperature request.</div>
 </div></main>
-<div id="adminPanel" style="display:none" role="dialog" aria-label="Dashboard settings"><button id="aClose">Close · Esc</button><h2>Dashboard settings</h2><p>Saved on this device only. Ramadan hours are optional and must be approved locally.</p><label>Work start <input id="aStart" type="time"></label><label>Work end <input id="aEnd" type="time"></label><label><input id="aRam" type="checkbox"> Enable Ramadan hours</label><label>Ramadan start <input id="aRS" type="time"></label><label>Ramadan end <input id="aRE" type="time"></label><label>Custom ticker (English)<textarea id="aTicker"></textarea></label><label>Custom ticker (Arabic)<textarea id="aArabic"></textarea></label><p id="aError"></p><button id="aSave">Save &amp; reload</button> <button id="aReset">Reset settings</button></div><script>
+<div id="adminPanel" style="display:none" role="dialog" aria-label="Dashboard settings"><button id="aClose">Close · Esc</button><h2>Dashboard settings</h2><p>Saved on this device only. Ramadan hours default to 08:00–14:45; adjust or disable locally if needed.</p><label>Work start <input id="aStart" type="time"></label><label>Work end <input id="aEnd" type="time"></label><label><input id="aRam" type="checkbox"> Enable Ramadan hours</label><label>Ramadan start <input id="aRS" type="time"></label><label>Ramadan end <input id="aRE" type="time"></label><label>Custom ticker (English)<textarea id="aTicker"></textarea></label><label>Custom ticker (Arabic)<textarea id="aArabic"></textarea></label><p id="aError"></p><button id="aSave">Save &amp; reload</button> <button id="aReset">Reset settings</button></div><script>
 (function(){
 "use strict";
 var CFG={wx:{lat:26.2235,lon:50.5876},prayer:{method:4,lat:26.2235,lon:50.5876},work:{days:[0,1,2,3,4],sh:7,sm:0,eh:15,em:0},ticker:[{en:"IT Technical Support Team – Available Sunday to Thursday, 07:00 AM to 03:00 PM – Extension 4444.",ar:"فريق الدعم الفني متواجد لخدمتكم من الأحد إلى الخميس من الساعة السابعة صباحاً حتى الثالثة مساءً – الرقم الداخلي 4444."},{en:"For urgent IT support, please dial Extension 4444.",ar:"لدعم فني عاجل، يرجى الاتصال على الرقم الداخلي 4444."}]};
@@ -176,15 +176,16 @@ function calendar(ms){
  return list.sort(function(a,b){return a.d.localeCompare(b.d)})
 }
 function isOpen(day,list){return CFG.work.days.indexOf(new Date(day).getUTCDay())>=0&&!list.some(function(a){return a.d===key(day)})}
+function hoursFor(day){return admin.ramadan&&hijri(day).indexOf("رمضان")>=0?admin.ramadan:CFG.work;}
 function work(day,sec,list){
- var rw=admin.ramadan&&hijri(day).indexOf("رمضان")>=0?admin.ramadan:CFG.work; var start=rw.sh*3600+rw.sm*60,end=rw.eh*3600+rw.em*60, open=isOpen(day,list),finish=open&&sec>=end, next=day;
+ var rw=hoursFor(day); var start=rw.sh*3600+rw.sm*60,end=rw.eh*3600+rw.em*60, open=isOpen(day,list),finish=open&&sec>=end, next=day;
  if(!open||finish)do{next+=DAY}while(!isOpen(next,list));
  var weekend=!open&&CFG.work.days.indexOf(new Date(day).getUTCDay())<0;
  var value=finish?100:open?Math.max(0,Math.min(99,Math.floor(100*(sec-start)/(end-start)))):0;
  var working=open&&sec>=start&&!finish;
- var rem=working?end-sec:(next-day)/1000+start-sec;
- return {title:!open?(weekend?"Weekend":"Office holiday"):finish?"Workday complete":"Workday progress",
- pct:value,closed:!open,remaining:duration(rem),label:working?"Working time left":next===day?"Until work starts":"Opens "+weekdays[new Date(next).getUTCDay()]+" at "+time(start/60),hours:time(start/60)+" – "+time(end/60),greeting:weekend?"عطلة سعيدة":"إجازة سعيدة"};
+ var nw=hoursFor(next), nextStart=nw.sh*3600+nw.sm*60; var rem=working?end-sec:(next-day)/1000+nextStart-sec;
+ return {title:!open?(weekend?"Weekend":"Office holiday"):finish?"Workday complete":rw===admin.ramadan?"Ramadan workday":"Workday progress",
+ pct:value,closed:!open,remaining:duration(rem),label:working?"Working time left":next===day?"Until work starts":"Opens "+weekdays[new Date(next).getUTCDay()]+" at "+time(nextStart/60),hours:time(start/60)+" – "+time(end/60),greeting:weekend?"عطلة سعيدة":"إجازة سعيدة"};
 }
 var embeddedHolidays=[{"en": "New Year's Day", "ar": "رأس السنة الميلادية", "d": "2027-01-01", "end": "2027-01-01", "tentative": false}, {"en": "Eid Al Fitr", "ar": "عيد الفطر", "d": "2027-03-09", "end": "2027-03-11", "tentative": true}, {"en": "Labour Day", "ar": "عيد العمل", "d": "2027-05-01", "end": "2027-05-01", "tentative": false}, {"en": "Eid Al Adha", "ar": "عيد الأضحى", "d": "2027-05-16", "end": "2027-05-18", "tentative": true}, {"en": "Day of Pledge and Loyalty", "ar": "يوم العهد والولاء", "d": "2027-06-01", "end": "2027-06-01", "tentative": true}, {"en": "Al Hijra New Year", "ar": "رأس السنة الهجرية", "d": "2027-06-06", "end": "2027-06-06", "tentative": true}, {"en": "Ashoora", "ar": "عاشوراء", "d": "2027-06-14", "end": "2027-06-15", "tentative": true}, {"en": "Prophet's Birthday", "ar": "المولد النبوي", "d": "2027-08-14", "end": "2027-08-14", "tentative": true}, {"en": "National Day", "ar": "اليوم الوطني", "d": "2027-12-16", "end": "2027-12-17", "tentative": false}];
 
@@ -515,7 +516,7 @@ function tick(){
  var ms=now(),day=Math.floor(ms/DAY)*DAY,sec=Math.floor((ms-day)/1000),d=new Date(ms),h=d.getUTCHours();
  put("hr",pad(h));put("min",pad(d.getUTCMinutes()));put("secs",pad(d.getUTCSeconds()));
  if(lastDay!==day){
- lastDay=day;list=calendar(day);holidays(day,list);put("date",dateName(d));var hd=hijri(day);put("hijri",hd);el("hijri").style.display=hd?"":"none";
+ lastDay=day;updateWorkTicker(day);list=calendar(day);holidays(day,list);put("date",dateName(d));var hd=hijri(day);put("hijri",hd);el("hijri").style.display=hd?"":"none";
  try{localStorage.removeItem(base+key(day-DAY))}catch(e){}delete netResults[key(day-DAY)];delete saved[key(day-DAY)];
  timetable(day);timetable(day+DAY)
  }
@@ -539,13 +540,15 @@ function tick(){
  if(!wxOK&&status!=="Offline")status=wxRunning?"Updating":"Limited";put("state",status);if(netVisible)networkView();el("lamp").style.background=status==="Online"?"#47deb2":status==="Offline"?"#ff7778":"#ffcb75"
 }
 
-var dailyForecast=read("daily6"), admin=read("admin6")||{};
+var dailyForecast=read("daily6"), admin=read("admin62")||read("admin6")||{}; if(!read("admin62"))admin.ramadan={sh:8,sm:0,eh:14,em:45};
 function updateForecast(day){var d=dailyForecast,i=d&&Array.isArray(d.time)?d.time.indexOf(key(day)):-1;var msg="";if(i>=0&&d.temperature_2m_max&&d.temperature_2m_min&&wxNum(d.temperature_2m_max[i])&&wxNum(d.temperature_2m_min[i])){msg="H "+Math.round(d.temperature_2m_max[i])+"° · L "+Math.round(d.temperature_2m_min[i])+"°";if(d.precipitation_probability_max&&wxNum(d.precipitation_probability_max[i]))msg+=" · Rain "+d.precipitation_probability_max[i]+"%";}put("wxDaily",msg);}
 function applyAdmin(){if(admin.work)Object.assign(CFG.work,admin.work);if(admin.ticker)CFG.ticker=[{en:admin.ticker,ar:admin.ar||""}];}
+var tickerHours="";
+function updateWorkTicker(day){if(admin.ticker)return;var w=hoursFor(day),a=time(w.sh*60+w.sm),b=time(w.eh*60+w.em),k=a+"–"+b;if(k===tickerHours)return;tickerHours=k;CFG.ticker[0]={en:"IT Technical Support Team – Sunday to Thursday, "+k+" – Extension 4444.",ar:"فريق الدعم الفني – الأحد إلى الخميس، "+a+" – "+b+" – الرقم الداخلي 4444."};rebuildTicker();}
 function rebuildTicker(){var track=el("scroll");track.innerHTML="";for(var i=0;i<2;i++){var group=document.createElement("div");group.style.flexShrink="0";CFG.ticker.forEach(function(a){["en","ar"].forEach(function(l){if(!a[l])return;var item=document.createElement("span");item.textContent=a[l];item.lang=l;group.appendChild(item)})});track.appendChild(group)}}
-function adminPanel(){var panel=el("adminPanel");panel.style.display="block";el("aStart").value=time(CFG.work.sh*60+CFG.work.sm);el("aEnd").value=time(CFG.work.eh*60+CFG.work.em);el("aRam").checked=!!admin.ramadan;el("aRS").value=admin.ramadan?time(admin.ramadan.sh*60+admin.ramadan.sm):"08:00";el("aRE").value=admin.ramadan?time(admin.ramadan.eh*60+admin.ramadan.em):"14:00";el("aTicker").value=admin.ticker||"";el("aArabic").value=admin.ar||"";}
+function adminPanel(){var panel=el("adminPanel");panel.style.display="block";el("aStart").value=time(CFG.work.sh*60+CFG.work.sm);el("aEnd").value=time(CFG.work.eh*60+CFG.work.em);el("aRam").checked=!!admin.ramadan;el("aRS").value=admin.ramadan?time(admin.ramadan.sh*60+admin.ramadan.sm):"08:00";el("aRE").value=admin.ramadan?time(admin.ramadan.eh*60+admin.ramadan.em):"14:45";el("aTicker").value=admin.ticker||"";el("aArabic").value=admin.ar||"";}
 function range(a,b){var x=/^(\d{2}):(\d{2})$/.exec(a),y=/^(\d{2}):(\d{2})$/.exec(b);if(!x||!y||+x[1]>23||+y[1]>23||+x[2]>59||+y[2]>59||a>=b)throw Error("Enter valid same-day working hours");return {sh:+x[1],sm:+x[2],eh:+y[1],em:+y[2]};}
-function installAdmin(){el("aClose").onclick=function(){el("adminPanel").style.display="none"};el("aSave").onclick=function(){try{var next={work:range(el("aStart").value,el("aEnd").value),ramadan:el("aRam").checked?range(el("aRS").value,el("aRE").value):null,ticker:el("aTicker").value.trim(),ar:el("aArabic").value.trim()};save("admin6",next);location.reload()}catch(e){put("aError",e.message)}};el("aReset").onclick=function(){try{localStorage.removeItem(base+"admin6")}catch(e){}location.reload()};document.addEventListener("keydown",function(e){if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==="a"||e.key==="A")adminPanel();if(e.key==="Escape")el("adminPanel").style.display="none"});}
+function installAdmin(){el("aClose").onclick=function(){el("adminPanel").style.display="none"};el("aSave").onclick=function(){try{var next={work:range(el("aStart").value,el("aEnd").value),ramadan:el("aRam").checked?range(el("aRS").value,el("aRE").value):null,ticker:el("aTicker").value.trim(),ar:el("aArabic").value.trim()};save("admin62",next);location.reload()}catch(e){put("aError",e.message)}};el("aReset").onclick=function(){try{localStorage.removeItem(base+"admin62");localStorage.removeItem(base+"admin6")}catch(e){}location.reload()};document.addEventListener("keydown",function(e){if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==="a"||e.key==="A")adminPanel();if(e.key==="Escape")el("adminPanel").style.display="none"});}
 applyAdmin();installAdmin();
 
 installDiagnostics();
