@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>iGA • IT Technical Support | Manama 6.2</title>
+<title>iGA • IT Technical Support | Manama 6.3</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06132b;color:#fff;font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
 #stage{position:absolute;top:50%;left:50%;width:1920px;height:1080px;transform-origin:center;background:#06132b;overflow:hidden;--gold:#ffdb91;--dim:#c7d7ef}
@@ -90,6 +90,13 @@ footer{position:absolute;left:68px;right:68px;bottom:0;height:89px;display:flex;
 #netFoot{font-size:24px;color:var(--dim);margin-top:12px}
 </style><style>#wxDaily{font-size:15px;color:#e8d39b;margin-top:4px}.prayerSoon{color:#f8d785!important;text-shadow:0 0 14px #cba75b66}#stage[data-season="national"] #clock{ text-shadow:0 0 28px #ce112655}#stage[data-season="ramadan"] #quote{color:#f3d99b}#adminPanel{position:fixed;z-index:99999;top:50%;left:50%;transform:translate(-50%,-50%);width:min(540px,90vw);max-height:90vh;overflow:auto;background:#142440;color:white;padding:24px;border:1px solid #d4af67;border-radius:14px;font:16px Arial}#adminPanel label{display:block;margin:12px 0}#adminPanel input,#adminPanel textarea,#adminPanel button{font:inherit;padding:6px;margin:4px}#adminPanel textarea{display:block;width:95%;height:45px}#aError{color:#ffadad}</style><style>
 .ev .day{width:76px;flex:0 0 76px;white-space:nowrap;font-size:24px}.ev strong{padding-left:10px;min-width:0;font-size:23px}.ev{height:55px}#events .note{font-size:15px;white-space:nowrap;margin-top:7px}#stage.day #sky{filter:brightness(1.38) saturate(.78) contrast(.87)}#stage.afternoon #sky{filter:brightness(1.22) sepia(.12) saturate(.95)}#stage.sunrise #sky{filter:brightness(1.25) sepia(.28)}#wxDaily{font-size:18px;white-space:nowrap;color:#f3d99b}#weather{max-width:620px}
+</style><style>
+#sky:after{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity 2s,background 2s;opacity:.65}
+#stage.day #sky:after{background:linear-gradient(180deg,#78b9e8a8 0%,#b8d9ed55 35%,transparent 68%)}
+#stage.sunrise #sky:after{background:linear-gradient(180deg,#526d9b66,#eab78a88 43%,transparent 75%)}
+#stage.afternoon #sky:after{background:linear-gradient(180deg,#8bb7d977,#e7c5a855 45%,transparent 75%)}
+#stage.dusk #sky:after{background:linear-gradient(180deg,#50476d88,#f3a06088 45%,transparent 75%)}
+#stage.night #sky:after{opacity:0}
 </style></head>
 <body><main id="stage">
 <div id="sky"></div><div id="veil"></div>
@@ -118,7 +125,7 @@ footer{position:absolute;left:68px;right:68px;bottom:0;height:89px;display:flex;
 </div>
 <div id="netPanel" role="dialog" aria-labelledby="netTitle">
 <button id="netClose">Close &nbsp; · &nbsp; D / Esc</button>
-<div id="netTitle">Connection check &nbsp; · &nbsp; iGA Display 6.2</div>
+<div id="netTitle">Connection check &nbsp; · &nbsp; iGA Display 6.3</div>
 <div id="netContext"></div>
 <div class="netLine"><b id="nl0"></b><span id="nr0"></span></div>
 <div class="netLine"><b id="nl1"></b><span id="nr1"></span></div>
@@ -189,14 +196,14 @@ function work(day,sec,list){
 }
 var embeddedHolidays=[{"en": "New Year's Day", "ar": "رأس السنة الميلادية", "d": "2027-01-01", "end": "2027-01-01", "tentative": false}, {"en": "Eid Al Fitr", "ar": "عيد الفطر", "d": "2027-03-09", "end": "2027-03-11", "tentative": true}, {"en": "Labour Day", "ar": "عيد العمل", "d": "2027-05-01", "end": "2027-05-01", "tentative": false}, {"en": "Eid Al Adha", "ar": "عيد الأضحى", "d": "2027-05-16", "end": "2027-05-18", "tentative": true}, {"en": "Day of Pledge and Loyalty", "ar": "يوم العهد والولاء", "d": "2027-06-01", "end": "2027-06-01", "tentative": true}, {"en": "Al Hijra New Year", "ar": "رأس السنة الهجرية", "d": "2027-06-06", "end": "2027-06-06", "tentative": true}, {"en": "Ashoora", "ar": "عاشوراء", "d": "2027-06-14", "end": "2027-06-15", "tentative": true}, {"en": "Prophet's Birthday", "ar": "المولد النبوي", "d": "2027-08-14", "end": "2027-08-14", "tentative": true}, {"en": "National Day", "ar": "اليوم الوطني", "d": "2027-12-16", "end": "2027-12-17", "tentative": false}];
 
-var liveHolidayYears={},holidayAttempts={},holidayPending={},holidayState={};
+var liveHolidayYears={},holidayAttempts={},holidayPending={},holidayState={},holidayErrors={};
 function holidayName(n){return n.toLowerCase().replace(/[^a-z0-9]/g,"")}
 function parseHolidayFeed(payload,y){
  var data=payload&&payload.data, rows=data&&data.holidays;
  if(!Array.isArray(rows)||rows.length<5||!data.country||data.country.code!=="BH"||Number(data.year)!==y)throw Error("Invalid calendar");
  var out=[], aliases={eidulfitr:"Eid Al Fitr",eidalfitr:"Eid Al Fitr",eidaladha:"Eid Al Adha",eiduladha:"Eid Al Adha",ashura:"Ashoora",ashoora:"Ashoora",islamicnewyear:"Al Hijra New Year",hijrinewyear:"Al Hijra New Year",prophetsbirthday:"Prophet's Birthday",mawlid:"Prophet's Birthday",laborday:"Labour Day",nationalday:"National Day",bahrainnationalday:"National Day"};
  rows.forEach(function(r){
-  if(r.countryCode!=="BH"||String(r.type).toLowerCase()!=="public")return;
+  if(r.countryCode&&r.countryCode!=="BH")return; var types=Array.isArray(r.type)?r.type:[r.type]; if(!types.some(function(t){return /^(public|public holiday)$/i.test(String(t))}))return;
   var d=String(r.date).slice(0,10),n=String(r.name||"").trim();
   if(!n||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d.slice(0,4)!==String(y)||!isFinite(Date.parse(d))||key(Date.parse(d))!==d)throw Error("Invalid holiday");
   n=aliases[holidayName(n)]||n;
@@ -212,12 +219,12 @@ function holidayCalendar(){var result=embeddedHolidays.filter(function(h){return
 function refreshHolidays(){
  var y=new Date(now()).getUTCFullYear();[y,y+1].forEach(function(year){
   if(!liveHolidayYears[year]){var c=read("publicHolidayV1."+year);if(c&&c.payload){try{liveHolidayYears[year]=parseHolidayFeed(c.payload,year);holidayAttempts[year]=c.at;holidayState[year]="cached";lastDay=""}catch(e){}}}
-  if(holidayPending[year]||Date.now()-(holidayAttempts[year]||0)<(holidayState[year]==="failed"?3600000:86400000))return;
+  if(navigator.onLine===false||holidayPending[year]||Date.now()-(holidayAttempts[year]||0)<(holidayState[year]==="failed"?3600000:86400000))return;
   holidayPending[year]=true;holidayAttempts[year]=Date.now();
   loadJson("holiday"+year,"https://api.worldpublicholiday.com/v1/holidays?country=BH&year="+year,true,function(data){
-   try{liveHolidayYears[year]=parseHolidayFeed(data,year)}catch(e){return false}
+   try{liveHolidayYears[year]=parseHolidayFeed(data,year);delete holidayErrors[year]}catch(e){holidayErrors[year]=e.message;return false}
    save("publicHolidayV1."+year,{at:Date.now(),payload:data});delete holidayPending[year];holidayState[year]="live";lastDay="";return true;
-  },function(){delete holidayPending[year];holidayState[year]="failed";lastDay=""},true);
+  },function(reason){delete holidayPending[year];holidayState[year]="failed";holidayErrors[year]=holidayErrors[year]||reason;lastDay=""},true);
  });
 }
 
@@ -282,7 +289,7 @@ function networkView(){
   node.style.color=!v?"#94abc9":v.ok?"#72ebc9":v.wait?"#ffdb91":"#ffada3";
   put("nr"+i,v?v.text:(i===4||i===5?getTable(i===4?day:day+DAY).src:"Not requested"));
  });
- put("netPolicy",(policy||"No browser policy block reported")+" · Holidays: "+[new Date(now()).getUTCFullYear(),new Date(now()).getUTCFullYear()+1].map(function(y){return y+" "+(holidayPending[y]?"checking":(holidayState[y]||"fallback")+ (netResults["holiday"+y]?" ("+JSON.stringify(netResults["holiday"+y])+")":""))}).join(" / "));
+ put("netPolicy",(policy||"No browser policy block reported")+" · Holidays: "+[new Date(now()).getUTCFullYear(),new Date(now()).getUTCFullYear()+1].map(function(y){return y+" "+(holidayPending[y]?"checking":(holidayState[y]||"fallback")+ (netResults["holiday"+y]?" ("+netResults["holiday"+y].text+(holidayErrors[y]?" · "+holidayErrors[y]:"")+")":""))}).join(" / "));
 }
 function netMark(k,text,ok,wait){netResults[k]={text:text,ok:ok,wait:wait};networkView()}
 function fetchJson(k,url,method,accept,fail,prefix){
@@ -561,8 +568,10 @@ for(var i=0;i<2;i++){
 fit();window.addEventListener("resize",fit);
 reloadForecast();cachedWeather();tick();services(true);
 setInterval(tick,1000);setInterval(function(){services(false)},180000);
-function wake(){tick();services(true)}
+function wake(){Object.keys(holidayState).forEach(function(y){if(holidayState[y]==="failed")holidayAttempts[y]=0});lastMinute=-1;tick();services(true)}
 window.addEventListener("online",wake);
+window.addEventListener("offline",function(){tick()});
+var lastHeartbeat=Date.now();setInterval(function(){var t=Date.now();if(t-lastHeartbeat>90000||t<lastHeartbeat)wake();lastHeartbeat=t},30000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
 setInterval(function(){el("face").style.transform="translate("+Math.round(Math.random()*6-3)+"px,"+Math.round(Math.random()*6-3)+"px)"},210000)
 })();
